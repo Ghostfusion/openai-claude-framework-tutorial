@@ -1,0 +1,23 @@
+[project]
+name = "openai-claude-framework-tutorial"
+version = "0.1.0"
+description = "Four-week interactive tutorial comparing the OpenAI Agents SDK and Claude Agent SDK"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "claude-agent-sdk>=0.2.205",
+    "openai-agents>=0.30.0",
+    "pydantic>=2.14.4",
+    "pytest>=9.2.0",
+    "python-dotenv>=1.2.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "week_01_foundations/tests",
+    "week_02_orchestration/tests",
+    "week_03_control_memory/tests",
+    "week_04_production_capstone/tests",
+]
+pythonpath = ["."]
+addopts = "-q"

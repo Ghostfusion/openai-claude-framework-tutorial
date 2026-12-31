@@ -1,0 +1,8 @@
+2026-12-30T09:41:12Z INFO  checkout pool active=48 idle=2 waiting=37
+2026-12-30T09:41:13Z WARN  checkout request timeout path=/api/checkout latency_ms=3214
+2026-12-30T09:41:14Z ERROR checkout db acquire timeout after 2500ms pool=checkout-db
+2026-12-30T09:41:15Z WARN  checkout request timeout path=/api/checkout latency_ms=3380
+2026-12-30T09:41:16Z ERROR checkout db acquire timeout after 2500ms pool=checkout-db
+2026-12-30T09:41:18Z INFO  checkout pool active=49 idle=1 waiting=41
+2026-12-30T09:41:19Z WARN  checkout circuit_breaker state=open target=checkout-db
+2026-12-30T09:41:20Z ERROR checkout request failed status=503 path=/api/checkout
