@@ -44,6 +44,8 @@ def print_overview() -> None:
     print("\nRun a week's interactive menu:")
     for number in WEEKS:
         print(f"  uv run python main.py --week {number}")
+    print("\nOr launch the browser UI:")
+    print("  uv run python -m webui.app")
     print("\nOr run one mode directly:")
     print("  uv run python main.py --week 1 --offline")
     print("  uv run python main.py --week 1 --live")

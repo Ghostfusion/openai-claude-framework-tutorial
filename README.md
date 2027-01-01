@@ -73,6 +73,24 @@ uv run python -m week_01_foundations.lab --live
 
 In OpenRouter mode, OpenAI-native trace export is disabled (inspect the OpenRouter Activity dashboard instead) and the native `TUTORIAL_OPENAI_MODEL` / `TUTORIAL_CLAUDE_MODEL` overrides are ignored. Claude Code is optimized for Anthropic models; OpenRouter warns that non-Anthropic routing may not support every Claude Code feature, so verify structured output, hooks, and subagents against the chosen model. Sources: [OpenRouter Anthropic Agent SDK guide](https://openrouter.ai/docs/guides/community/anthropic-agent-sdk) and [Claude Code integration guide](https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration).
 
+## Browser UI (NiceGUI)
+
+A local browser interface wraps the same four weekly labs:
+
+```bash
+uv run python -m webui.app
+# open http://127.0.0.1:8080
+```
+
+The UI provides:
+- An overview with provider status (OpenRouter DeepSeek, native credentials, or offline) and links to every week.
+- Week pages with **Lab**, **Lesson**, and **Quiz** tabs.
+- Streamed offline/live lab output in a console panel.
+- Browser approval dialogs for live Week 3/4 `[y/N]` prompts.
+- The full `RESEARCH.md` dossier at `/research`.
+
+The server binds `127.0.0.1:8080` by default. Set `WEBUI_HOST` / `WEBUI_PORT` to change it, or `WEBUI_OPEN=1` to open a browser tab automatically. The UI is built with [NiceGUI 4.2](https://nicegui.io/) and reuses the existing lab modules and provider routing.
+
 ## Project structure
 
 ```text
@@ -83,6 +101,14 @@ openai-claude-framework-tutorial/
 ├── pyproject.toml             # dependencies and pytest configuration
 ├── uv.lock                    # locked dependency versions
 ├── .env.example               # credential template (never commit real .env)
+├── tests/
+│   ├── test_openrouter.py     # OpenRouter routing and env isolation
+│   └── test_webui.py          # web runner, prompt parsing, course metadata
+├── webui/
+│   ├── app.py                 # NiceGUI pages: overview, weeks, quiz, lab runner
+│   ├── course.py              # course metadata, README/quiz loading, provider status
+│   ├── runner.py              # streamed subprocess runner + approval prompt parsing
+│   └── theme.py               # custom visual system and fonts
 ├── tutorial_kit/
 │   ├── ui.py                  # menus, quiz runner, prompts, section formatting
 │   ├── env.py                 # .env loading, credential checks, model overrides
@@ -148,6 +174,12 @@ A root launcher is included:
 uv run python main.py                 # course overview
 uv run python main.py --week 3        # interactive menu for Week 3
 uv run python main.py --week 1 --offline
+```
+
+Or launch the browser UI:
+
+```bash
+uv run python -m webui.app
 ```
 
 Each week's `lab.py` accepts:
