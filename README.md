@@ -10,7 +10,7 @@ A hands-on, offline-first course comparing the two most prominent code-first age
 
 - **Python 3.14+** (`.python-version` pins the expected version).
 - **[uv](https://docs.astral.sh/uv/)** for dependency and environment management.
-- **Optional:** a funded `OPENAI_API_KEY` and/or `ANTHROPIC_API_KEY` for `--live` demos. Offline labs and tests need neither key.
+- **Optional:** a funded `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENROUTER_API_KEY` for `--live` demos. Offline labs and tests need no keys.
 
 ### 1. Install dependencies
 
@@ -39,7 +39,7 @@ Copy the example environment file and add your keys:
 
 ```bash
 cp .env.example .env          # PowerShell: Copy-Item .env.example .env
-# Edit .env and set OPENAI_API_KEY and/or ANTHROPIC_API_KEY
+# Edit .env and set OPENAI_API_KEY, ANTHROPIC_API_KEY, and/or OPENROUTER_API_KEY
 ```
 
 Then run a live lab:
@@ -51,6 +51,27 @@ uv run python main.py --week 1 --live
 ```
 
 `.env` is git-ignored and loaded from the project root. Shell environment variables take precedence over `.env`. Live paths require valid, funded provider credentials; see [Environment variables](#environment-variables) for optional model overrides.
+
+### 4. Optional: route both SDKs through OpenRouter DeepSeek
+
+This branch (`openrouter`) can simulate both providers with one OpenRouter key. When `OPENROUTER_API_KEY` is non-empty, it takes precedence over native provider credentials for live demos:
+
+- **OpenAI Agents SDK** → OpenRouter's OpenAI-compatible Chat Completions API via `OpenAIChatCompletionsModel` (default model: `deepseek/deepseek-v4.1-flash-1214`).
+- **Claude Agent SDK** → OpenRouter's Anthropic-compatible endpoint (`https://openrouter.ai/api`) via subprocess environment overrides: `ANTHROPIC_AUTH_TOKEN` carries the OpenRouter key, `ANTHROPIC_API_KEY` is explicitly empty, and Claude Code's role/subagent model variables are pinned to the same DeepSeek model.
+
+```dotenv
+OPENROUTER_API_KEY=sk-or-...
+# Optional override for both SDKs:
+# TUTORIAL_OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash-1214
+```
+
+Then run any live lab normally:
+
+```bash
+uv run python -m week_01_foundations.lab --live
+```
+
+In OpenRouter mode, OpenAI-native trace export is disabled (inspect the OpenRouter Activity dashboard instead) and the native `TUTORIAL_OPENAI_MODEL` / `TUTORIAL_CLAUDE_MODEL` overrides are ignored. Claude Code is optimized for Anthropic models; OpenRouter warns that non-Anthropic routing may not support every Claude Code feature, so verify structured output, hooks, and subagents against the chosen model. Sources: [OpenRouter Anthropic Agent SDK guide](https://openrouter.ai/docs/guides/community/anthropic-agent-sdk) and [Claude Code integration guide](https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration).
 
 ## Project structure
 
@@ -160,10 +181,12 @@ Each week's `lab.py` accepts:
 
 | Variable | Used by | Notes |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | OpenAI Agents SDK live paths | Never required for `--offline` or tests. |
-| `TUTORIAL_OPENAI_MODEL` | OpenAI live paths | Optional explicit model override. Official docs recommend explicit model selection in production; leave unset to use the SDK default for portability. |
-| `ANTHROPIC_API_KEY` | Claude Agent SDK live paths | The SDK also supports Bedrock, Claude Platform on AWS, Vertex/Agent Platform, Microsoft Foundry, and gateways. |
-| `TUTORIAL_CLAUDE_MODEL` | Claude live paths | Optional explicit model override. Subagents in this course use the `"inherit"` alias. |
+| `OPENAI_API_KEY` | OpenAI Agents SDK live paths | Never required for `--offline` or tests. Ignored when `OPENROUTER_API_KEY` is set. |
+| `TUTORIAL_OPENAI_MODEL` | OpenAI live paths | Optional explicit model override. Official docs recommend explicit model selection in production; leave unset to use the SDK default for portability. Ignored in OpenRouter mode. |
+| `ANTHROPIC_API_KEY` | Claude Agent SDK live paths | The SDK also supports Bedrock, Claude Platform on AWS, Vertex/Agent Platform, Microsoft Foundry, and gateways. Ignored when `OPENROUTER_API_KEY` is set. |
+| `TUTORIAL_CLAUDE_MODEL` | Claude live paths | Optional explicit model override. Subagents in this course use the `"inherit"` alias. Ignored in OpenRouter mode. |
+| `OPENROUTER_API_KEY` | Both SDKs' live paths (`openrouter` branch) | When non-empty, routes both SDKs through OpenRouter DeepSeek and takes precedence over native provider credentials. Offline labs and tests still need no key. |
+| `TUTORIAL_OPENROUTER_MODEL` | OpenRouter live paths | Optional model override for both SDKs; default `deepseek/deepseek-v4.1-flash-1214`. |
 
 ## Versioning and maintenance notes
 

@@ -30,7 +30,7 @@ from claude_agent_sdk import (
 )
 from claude_agent_sdk.types import HookCallback, McpSdkServerConfig
 
-from tutorial_kit import env, ui
+from tutorial_kit import env, providers, ui
 from tutorial_kit.claude_io import print_claude_message, run_claude_query
 
 WEEK_DIR = Path(__file__).resolve().parent
@@ -158,6 +158,7 @@ def build_options(
         setting_sources=[],
         cwd=str(cwd),
         model=model,
+        env=providers.claude_env(),
         # Pre-approve only the read-only built-ins. Write/Edit stay available but need approval.
         allowed_tools=["Read", "Glob", "Grep"],
         # Bash is removed from the tool set entirely (availability limit, not just pre-approval).
@@ -259,7 +260,7 @@ async def live_demo() -> None:
     env.require_anthropic_auth()
     WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
     reset_audit()
-    model = env.claude_model()
+    model = providers.claude_live_model()
     options = build_options(model=model, cwd=WORKSPACE_DIR)
 
     ui.section("Claude Agent SDK — live hook denial + human approval callback")

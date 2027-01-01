@@ -22,7 +22,7 @@ from claude_agent_sdk import (
     tool,
 )
 
-from tutorial_kit import env, ui
+from tutorial_kit import env, providers, ui
 from tutorial_kit.claude_io import run_claude_query
 from tutorial_kit.env import PROJECT_ROOT
 
@@ -71,6 +71,7 @@ def build_options(*, model: str | None = None, cwd: Path | str = SAMPLE_APP_DIR)
         setting_sources=[],
         cwd=str(cwd),
         model=model,
+        env=providers.claude_env(),
         agents={
             "log_analyst": AgentDefinition(
                 description=(
@@ -151,7 +152,7 @@ async def offline_demo() -> None:
 
 async def live_demo() -> None:
     env.require_anthropic_auth()
-    options = build_options(model=env.claude_model())
+    options = build_options(model=providers.claude_live_model())
     ui.section("Claude Agent SDK — live incident commander with subagents + MCP")
     prompt = (
         "Investigate the checkout latency incident using service.log in the current "

@@ -31,7 +31,7 @@ from agents import (
 )
 from agents.testing import ScriptedModel, assistant_message, function_call
 
-from tutorial_kit import env, ui
+from tutorial_kit import env, providers, ui
 
 SERVICE_STATE: dict[str, str] = {"checkout": "running", "payments": "running", "search": "running"}
 RESTART_HISTORY: list[str] = []
@@ -228,8 +228,11 @@ async def offline_session_demo() -> None:
 
 async def live_demo() -> None:
     env.require_openai_auth()
-    model = env.openai_model()
-    config = RunConfig(workflow_name="week3-control-live", tracing_disabled=False)
+    model = providers.openai_live_model()
+    config = RunConfig(
+        workflow_name="week3-control-live",
+        tracing_disabled=providers.openai_tracing_disabled(),
+    )
 
     ui.section("OpenAI Agents SDK — live input guardrail (no model call on tripwire)")
     try:
@@ -272,18 +275,27 @@ async def live_demo() -> None:
         memory_agent,
         "Remember: incident INC-42 affects the checkout service and is a latency issue.",
         session=session,
-        run_config=RunConfig(workflow_name="week3-memory-live"),
+        run_config=RunConfig(
+            workflow_name="week3-memory-live",
+            tracing_disabled=providers.openai_tracing_disabled(),
+        ),
     )
     ui.info(f"turn 1: {turn1.final_output}")
     turn2 = await Runner.run(
         memory_agent,
         "In one sentence: which incident did I mention, and which service does it affect?",
         session=session,
-        run_config=RunConfig(workflow_name="week3-memory-live"),
+        run_config=RunConfig(
+            workflow_name="week3-memory-live",
+            tracing_disabled=providers.openai_tracing_disabled(),
+        ),
     )
     ui.ok(f"turn 2: {turn2.final_output}")
     ui.info(f"session items: {len(await session.get_items())}")
-    ui.info("Open https://platform.openai.com/traces and find the 'week3-control-live' workflow trace.")
+    if providers.openai_tracing_disabled():
+        ui.info("OpenAI-native tracing is disabled in OpenRouter mode; inspect the OpenRouter Activity dashboard.")
+    else:
+        ui.info("Open https://platform.openai.com/traces and find the 'week3-control-live' workflow trace.")
 
 
 def main() -> None:

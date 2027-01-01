@@ -18,7 +18,7 @@ from agents import Agent, RunConfig, Runner, function_tool
 from agents.mcp import MCPServerStdio
 from agents.testing import ScriptedModel, assistant_message, function_call
 
-from tutorial_kit import env, ui
+from tutorial_kit import env, providers, ui
 from tutorial_kit.env import PROJECT_ROOT
 
 RUNBOOK_SERVER = PROJECT_ROOT / "tutorial_kit" / "mcp_runbooks.py"
@@ -190,11 +190,12 @@ async def offline_mcp_demo() -> None:
 async def live_handoff_demo() -> None:
     env.require_openai_auth()
     ui.section("OpenAI Agents SDK — live handoff")
-    triage = build_triage_agent(model=env.openai_model())
+    triage = build_triage_agent(model=providers.openai_live_model())
     result = await Runner.run(
         triage,
         "Checkout latency jumped to 3.2s with 4.1% errors and connection-pool waiters. "
         "Triage the incident and get to the most likely bottleneck.",
+        run_config=RunConfig(tracing_disabled=providers.openai_tracing_disabled()),
     )
     ui.ok(f"final_output: {result.final_output}")
     ui.info(f"last_agent: {result.last_agent.name}")
@@ -211,11 +212,12 @@ async def live_mcp_demo() -> None:
                 "Quote the concrete pre-restart checks from the runbook."
             ),
             mcp_servers=[server],
-            model=env.openai_model(),
+            model=providers.openai_live_model(),
         )
         result = await Runner.run(
             agent,
             "Use the runbook to explain what to check before restarting the checkout service.",
+            run_config=RunConfig(tracing_disabled=providers.openai_tracing_disabled()),
         )
         ui.ok(f"final_output: {result.final_output}")
 

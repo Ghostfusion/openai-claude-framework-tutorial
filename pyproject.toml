@@ -14,6 +14,7 @@ dependencies = [
 
 [tool.pytest.ini_options]
 testpaths = [
+    "tests",
     "week_01_foundations/tests",
     "week_02_orchestration/tests",
     "week_03_control_memory/tests",

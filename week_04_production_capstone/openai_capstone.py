@@ -32,7 +32,7 @@ from agents import (
 )
 from agents.testing import ScriptedModel, assistant_message, function_call
 
-from tutorial_kit import env, ui
+from tutorial_kit import env, providers, ui
 from week_04_production_capstone import domain
 from week_04_production_capstone.domain import TriageReport
 
@@ -173,9 +173,12 @@ async def offline_guardrail_demo() -> None:
 async def live_capstone() -> None:
     env.require_openai_auth()
     domain.reset_state()
-    agent = build_agent(model=env.openai_model())
-    # Tracing stays enabled: inspect the run at https://platform.openai.com/traces
-    config = RunConfig(workflow_name="week4-incident-capstone")
+    agent = build_agent(model=providers.openai_live_model())
+    # Native tracing stays enabled unless OpenRouter routing is active.
+    config = RunConfig(
+        workflow_name="week4-incident-capstone",
+        tracing_disabled=providers.openai_tracing_disabled(),
+    )
     ui.section("Capstone (OpenAI) — live incident review with human approval")
 
     first = await Runner.run(agent, domain.default_prompt(), run_config=config)

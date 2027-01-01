@@ -18,7 +18,7 @@ from agents import Agent, RunConfig, Runner, function_tool
 from agents.testing import ScriptedModel, assistant_message, function_call
 from pydantic import BaseModel
 
-from tutorial_kit import env, ui
+from tutorial_kit import env, providers, ui
 from week_01_foundations.service_data import lookup_owner, lookup_status
 
 INSTRUCTIONS = (
@@ -130,12 +130,14 @@ async def offline_demo() -> None:
 async def live_demo() -> None:
     """Call the real OpenAI API. Requires OPENAI_API_KEY (or compatible base URL)."""
     env.require_openai_auth()
-    model = env.openai_model()
+    model = providers.openai_live_model()
+    config = RunConfig(tracing_disabled=providers.openai_tracing_disabled())
     ui.section("OpenAI Agents SDK — live first agent + tools")
     agent = build_basic_agent(model=model)
     result = await Runner.run(
         agent,
         "Who owns checkout, and what is its current status?",
+        run_config=config,
     )
     ui.ok(f"final_output: {result.final_output}")
     use = result.context_wrapper.usage
@@ -146,6 +148,7 @@ async def live_demo() -> None:
     structured = await Runner.run(
         structured_agent,
         "Summarize incident INC-42: checkout p99 latency is 3.2s and its error rate is 4.1%.",
+        run_config=config,
     )
     ui.ok(f"typed value: {structured.final_output}")
     if isinstance(structured.final_output, IncidentSummary):

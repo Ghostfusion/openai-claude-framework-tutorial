@@ -27,7 +27,7 @@ from claude_agent_sdk import (
 )
 from pydantic import BaseModel
 
-from tutorial_kit import env, ui
+from tutorial_kit import env, providers, ui
 from tutorial_kit.claude_io import run_claude_query
 from week_01_foundations.service_data import lookup_owner, lookup_status
 
@@ -102,6 +102,7 @@ def build_options(*, model: str | None = None, with_output_schema: bool = True) 
         "permission_mode": "default",
         "max_turns": 6,
         "model": model,
+        "env": providers.claude_env(),
     }
     if with_output_schema:
         kwargs["output_format"] = {
@@ -164,7 +165,7 @@ async def offline_demo() -> None:
 async def live_demo() -> None:
     """Run one real Claude Agent SDK query; requires Anthropic credentials."""
     env.require_anthropic_auth()
-    options = build_options(model=env.claude_model(), with_output_schema=True)
+    options = build_options(model=providers.claude_live_model(), with_output_schema=True)
     ui.section("Claude Agent SDK — live query() with in-process MCP tools")
     prompt = (
         "Use the ops tools to look up the owner and current status of the checkout "

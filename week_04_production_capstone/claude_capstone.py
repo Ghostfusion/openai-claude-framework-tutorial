@@ -34,7 +34,7 @@ from claude_agent_sdk import (
 )
 from claude_agent_sdk.types import HookCallback, McpSdkServerConfig
 
-from tutorial_kit import env, ui
+from tutorial_kit import env, providers, ui
 from tutorial_kit.claude_io import run_claude_query
 from week_03_control_memory.claude_control import protect_sensitive_files
 from week_04_production_capstone import domain
@@ -105,6 +105,7 @@ def build_options(
         setting_sources=[],
         cwd=str(domain.FIXTURES_DIR),
         model=model,
+        env=providers.claude_env(),
         allowed_tools=["Read", "Glob", "Grep"],
         disallowed_tools=["Bash", "Write", "Edit", "NotebookEdit"],
         permission_mode="default",
@@ -209,7 +210,7 @@ async def live_capstone() -> None:
         ui.warn(f"Input rejected before starting the Claude session: {reason}")
         return
 
-    options = build_options(model=env.claude_model())
+    options = build_options(model=providers.claude_live_model())
     ui.section("Capstone (Claude) — live incident review with structured output + approval")
     final: ResultMessage | None = await run_claude_query(prompt, options)
     if not isinstance(final, ResultMessage):
