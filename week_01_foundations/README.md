@@ -1,6 +1,6 @@
 # Week 1 — Foundations: Agents, Loops, Tools, and Structured Output
 
-**Estimated time:** 90–120 minutes · **Folder:** `week_01_foundations/` · **Lab:** `uv run python -m week_01_foundations.lab`
+**Estimated time:** 5 study days × 8 hours = **40 hours** in the web UI Lesson tab (the lab itself takes 90–120 minutes) · **Folder:** `week_01_foundations/` · **Lab:** `uv run python -m week_01_foundations.lab`
 
 This week gets one agent running in each SDK, then looks under the hood at the two very different runtimes.
 

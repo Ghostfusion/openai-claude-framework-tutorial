@@ -1,6 +1,6 @@
 # Week 2 — Tools, MCP, and Multi-Agent Orchestration
 
-**Estimated time:** 120–150 minutes · **Folder:** `week_02_orchestration/` · **Lab:** `uv run python -m week_02_orchestration.lab`
+**Estimated time:** 5 study days × 8 hours = **40 hours** in the web UI Lesson tab (the lab itself takes 120–150 minutes) · **Folder:** `week_02_orchestration/` · **Lab:** `uv run python -m week_02_orchestration.lab`
 
 Week 2 answers the next design question: *when one agent is not enough, who owns the answer?* You will implement all three common patterns and wire both SDKs to the same MCP server.
 

@@ -10,6 +10,7 @@ from typing import Any
 
 from nicegui import ui
 
+from tutorial_kit.lesson_plan import StudyDay, format_clock
 from webui import course, theme
 from webui.runner import LabRunner, Mode
 
@@ -131,6 +132,7 @@ def home_page() -> None:
                     )
                 with ui.element("div").classes("chip-row"):
                     _chip("4 weeks", "teal")
+                    _chip("20 study days · 160 h", "gold")
                     _chip("Offline first", "gold")
                     _chip("OpenRouter live" if snapshot["live"] else "Add a key for live", "clay")
             with ui.element("div").classes("hero-aside"):
@@ -183,7 +185,10 @@ def home_page() -> None:
                 for index, (title, detail) in enumerate(
                     (
                         ("01 / Run a lab", "Open a week and choose Run offline or Run live. Output streams into the console."),
-                        ("02 / Read the notes", "Every week includes its lesson with official source links and exercises."),
+                        (
+                            "02 / Study five days",
+                            "Every week opens into five 8-hour study days with official sources, build tasks, and checkpoints.",
+                        ),
                         ("03 / Check yourself", "Finish with a checkpoint quiz and read the explanations for misses."),
                     ),
                     start=1,
@@ -224,7 +229,8 @@ def _week_hero(info: course.WeekInfo, snapshot: dict[str, Any]) -> None:
             with ui.element("div").classes("chip-row"):
                 _chip("OpenAI Agents SDK", "teal")
                 _chip("Claude Agent SDK", "clay")
-                _chip("Live: " + snapshot["mode"], "gold" if snapshot["live"] else "")
+                _chip("5 days · 40 h", "gold")
+                _chip("Live: " + snapshot["mode"], "teal" if snapshot["live"] else "")
 
 
 def _render_lab(info: course.WeekInfo, snapshot: dict[str, Any]) -> None:
@@ -365,6 +371,107 @@ def _render_lab(info: course.WeekInfo, snapshot: dict[str, Any]) -> None:
             )
 
 
+def _render_day(day: StudyDay) -> None:
+    with ui.element("article").classes("day-plan"):
+        with ui.element("header").classes("day-head"):
+            ui.label(f"Day {day.day:02d} / 05").classes("day-kicker")
+            with ui.element("h3").classes("day-title"):
+                ui.label(day.title)
+            ui.label(day.focus).classes("day-focus")
+            with ui.element("div").classes("chip-row"):
+                _chip(f"{day.total_hours:g} hours", "teal")
+                _chip(f"{day.total_minutes} minutes", "gold")
+                _chip(f"{len(day.blocks)} study blocks", "")
+        with ui.element("div").classes("day-outcomes"):
+            ui.label("After this day you can").classes("day-section-label")
+            for outcome in day.outcomes:
+                with ui.element("div").classes("outcome-line"):
+                    ui.markdown(outcome).classes("outcome-text lesson-inline-md")
+
+        with ui.element("div").classes("schedule-head"):
+            ui.label("The eight-hour route").classes("schedule-title")
+            minutes = " + ".join(str(block.minutes) for block in day.blocks)
+            ui.label(f"{minutes} = {day.total_minutes} min").classes("schedule-summary")
+
+        with ui.element("div").classes("schedule"):
+            for start, end, block in day.schedule():
+                with ui.element("section").classes("study-block"):
+                    with ui.element("div").classes("block-rail"):
+                        ui.label(f"{format_clock(start)}–{format_clock(end)}").classes("block-time")
+                        ui.label(f"{block.minutes} min").classes("block-duration")
+                    with ui.element("div").classes("block-main"):
+                        with ui.element("div").classes("block-top"):
+                            with ui.element("span").classes(f"block-kind kind-{block.kind.lower()}"):
+                                ui.label(block.kind)
+                            with ui.element("h4").classes("block-title"):
+                                ui.label(block.title)
+                        with ui.element("div").classes("block-body"):
+                            ui.markdown(block.body).classes("block-markdown")
+                        if block.tasks:
+                            with ui.element("div").classes("block-tasks"):
+                                ui.label("Do this").classes("block-tasks-label")
+                                for task in block.tasks:
+                                    ui.markdown(task).classes("block-task block-task-md")
+
+        with ui.element("div").classes("lab-anchor"):
+            with ui.element("div").classes("lab-anchor-copy"):
+                ui.label("Lab anchor").classes("tile-label")
+                ui.label("Run it in the Lab block or repeat it at the end of the day.").classes("lab-anchor-note")
+            with ui.element("code").classes("lab-command"):
+                ui.label(day.lab)
+
+        with ui.element("div").classes("lesson-two-col"):
+            with ui.element("div").classes("lesson-card checkpoint-card"):
+                ui.label("End-of-day checkpoint").classes("day-section-label")
+                for index, question in enumerate(day.checkpoint, start=1):
+                    with ui.element("div").classes("checkpoint-line"):
+                        ui.label(f"{index:02d}").classes("checkpoint-num")
+                        ui.markdown(question).classes("checkpoint-text lesson-inline-md")
+            with ui.element("div").classes("lesson-card deliverable-card"):
+                ui.label("Deliverable").classes("day-section-label")
+                ui.markdown(day.deliverable).classes("deliverable-text lesson-inline-md")
+
+        with ui.element("div").classes("sources-card"):
+            ui.label("Official sources").classes("day-section-label")
+            with ui.element("div").classes("source-list"):
+                for source in day.sources:
+                    with ui.link(target=source.url, new_tab=True).classes("source-link"):
+                        ui.label(source.label)
+                        ui.label("↗").classes("source-arrow")
+
+
+def _render_lesson(info: course.WeekInfo) -> None:
+    plan = course.load_lesson_plan(info.number)
+    with ui.element("div").classes("lesson-plan reveal-2"):
+        with ui.element("section").classes("lesson-summary"):
+            with ui.element("div").classes("lesson-summary-copy"):
+                with ui.element("div").classes("eyebrow"):
+                    ui.label("Lesson plan · five days")
+                with ui.element("h2").classes("lesson-heading"):
+                    ui.label("Five days, forty hours.")
+                ui.label(plan.summary).classes("lesson-summary-text")
+            with ui.element("div").classes("lesson-summary-side"):
+                with ui.element("div").classes("chip-row"):
+                    _chip("5 study days", "teal")
+                    _chip("8 h per day", "gold")
+                    _chip("40 h total", "clay")
+                with ui.element("div").classes("lesson-project"):
+                    ui.label("Weekly project").classes("tile-label")
+                    ui.markdown(plan.weekly_project).classes("lesson-project-text lesson-inline-md")
+
+        with ui.tabs().classes("day-tabs") as day_tabs:
+            for day in plan.days:
+                ui.tab(f"day-{day.day}", f"Day {day.day:02d}")
+        with ui.tab_panels(day_tabs, value="day-1").classes("day-panels"):
+            for day in plan.days:
+                with ui.tab_panel(f"day-{day.day}"):
+                    _render_day(day)
+
+        with ui.expansion("Week overview & lab reference").classes("lesson-readme"):
+            with ui.element("div").classes("markdown-card lesson-readme-card"):
+                ui.markdown(course.load_readme(info.number))
+
+
 def _render_quiz(week: int) -> None:
     quiz = course.load_quiz(week)
     cards: list[tuple[dict[str, Any], Any]] = []
@@ -442,8 +549,7 @@ def week_page(week: str) -> None:
             with ui.tab_panel("lab"):
                 _render_lab(info, snapshot)
             with ui.tab_panel("lesson"):
-                with ui.element("div").classes("markdown-card reveal-2"):
-                    ui.markdown(course.load_readme(number))
+                _render_lesson(info)
             with ui.tab_panel("quiz"):
                 _render_quiz(number)
 

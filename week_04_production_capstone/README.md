@@ -1,6 +1,6 @@
 # Week 4 — Production Practices and the Incident-Review Capstone
 
-**Estimated time:** 180–240 minutes · **Folder:** `week_04_production_capstone/` · **Lab:** `uv run python -m week_04_production_capstone.lab`
+**Estimated time:** 5 study days × 8 hours = **40 hours** in the web UI Lesson tab (the lab itself takes 180–240 minutes) · **Folder:** `week_04_production_capstone/` · **Lab:** `uv run python -m week_04_production_capstone.lab`
 
 The capstone implements the same scenario twice: review incident `INC-42` from local evidence, consult the checkout runbook, recommend a restart only when justified, require human approval before restarting, and return a validated `TriageReport`.
 

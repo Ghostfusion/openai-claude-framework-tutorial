@@ -1,6 +1,6 @@
 # Week 3 — Control, Safety, Memory, and Cost
 
-**Estimated time:** 120–150 minutes · **Folder:** `week_03_control_memory/` · **Lab:** `uv run python -m week_03_control_memory.lab`
+**Estimated time:** 5 study days × 8 hours = **40 hours** in the web UI Lesson tab (the lab itself takes 120–150 minutes) · **Folder:** `week_03_control_memory/` · **Lab:** `uv run python -m week_03_control_memory.lab`
 
 This week is about everything between "the model wants to act" and "the action is allowed to happen": guardrails, approvals, permissions, hooks, sessions, and cost visibility.
 

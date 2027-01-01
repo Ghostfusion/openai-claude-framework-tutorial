@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 
 import pytest
 
 from tutorial_kit import env
+from tutorial_kit.lesson_plan import MINUTES_PER_DAY, format_clock, validate_week_plan
 from webui import course
 from webui.runner import LabRunner, OutputSplitter, clean_prompt
 
@@ -83,6 +85,75 @@ def test_course_metadata_and_quizzes_are_complete() -> None:
         for item in quiz:
             assert item["answer"] in item["options"]
             assert item["explanation"]
+
+
+def test_lesson_plans_have_five_eight_hour_days() -> None:
+    assert sorted(course.WEEK_LESSONS) == [1, 2, 3, 4]
+    for number in course.WEEKS:
+        plan = course.load_lesson_plan(number)
+        assert plan.week == number
+        assert len(plan.days) == 5
+        assert [day.day for day in plan.days] == [1, 2, 3, 4, 5]
+        assert plan.total_minutes == 5 * MINUTES_PER_DAY
+        assert plan.total_hours == 40
+        for day in plan.days:
+            assert day.total_minutes == MINUTES_PER_DAY
+            assert day.total_hours == 8
+            assert len(day.outcomes) >= 2
+            assert len(day.blocks) >= 4
+            assert len(day.checkpoint) >= 2
+            assert day.lab
+            assert day.deliverable
+            assert day.sources
+            schedule = day.schedule()
+            assert schedule[0][0] == 0
+            assert schedule[-1][1] == MINUTES_PER_DAY
+            for index in range(1, len(schedule)):
+                assert schedule[index][0] == schedule[index - 1][1]
+            for _, _, block in schedule:
+                assert block.body.strip()
+                assert block.tasks
+
+
+def test_lesson_plans_are_substantive_and_use_official_sources() -> None:
+    allowed_domains = (
+        "https://openai.github.io/",
+        "https://developers.openai.com/",
+        "https://code.claude.com/",
+        "https://platform.claude.com/",
+        "https://modelcontextprotocol.io/",
+        "https://py.sdk.modelcontextprotocol.io/",
+    )
+    for number in course.WEEKS:
+        plan = course.load_lesson_plan(number)
+        body_words = sum(
+            len(block.body.split()) for day in plan.days for block in day.blocks
+        )
+        assert body_words >= 2200, f"week {number} lesson body too thin: {body_words} words"
+        source_urls = {source.url for day in plan.days for source in day.sources}
+        assert len(source_urls) >= 8
+        for url in source_urls:
+            assert url.startswith(allowed_domains), url
+
+
+def test_format_clock_and_plan_validation() -> None:
+    assert format_clock(0) == "00:00"
+    assert format_clock(60) == "01:00"
+    assert format_clock(150) == "02:30"
+    assert format_clock(480) == "08:00"
+    with pytest.raises(ValueError):
+        format_clock(-1)
+
+    plan = course.load_lesson_plan(1)
+    validate_week_plan(plan)
+    with pytest.raises(ValueError, match="expected 5 days"):
+        validate_week_plan(replace(plan, days=plan.days[:4]))
+    short_day = replace(
+        plan.days[0],
+        blocks=plan.days[0].blocks[:-1],
+    )
+    with pytest.raises(ValueError, match="expected 480"):
+        validate_week_plan(replace(plan, days=(short_day, *plan.days[1:])))
 
 
 def test_provider_snapshot_reports_openrouter_without_exposing_key(

@@ -85,6 +85,7 @@ uv run python -m webui.app
 The UI provides:
 - An overview with provider status (OpenRouter DeepSeek, native credentials, or offline) and links to every week.
 - Week pages with **Lab**, **Lesson**, and **Quiz** tabs.
+- A **Lesson** tab that breaks every week into **5 study days × 8 hours = 40 hours per week** (20 days / 160 hours total), with outcomes, a timed eight-hour schedule, build tasks, lab anchor, checkpoints, deliverables, and official sources. The original week README stays available below as a collapsible lab reference.
 - Streamed offline/live lab output in a console panel.
 - Browser approval dialogs for live Week 3/4 `[y/N]` prompts.
 - The full `RESEARCH.md` dossier at `/research`.
@@ -103,19 +104,21 @@ openai-claude-framework-tutorial/
 ├── .env.example               # credential template (never commit real .env)
 ├── tests/
 │   ├── test_openrouter.py     # OpenRouter routing and env isolation
-│   └── test_webui.py          # web runner, prompt parsing, course metadata
+│   └── test_webui.py          # web runner, prompt parsing, lesson plans, metadata
 ├── webui/
-│   ├── app.py                 # NiceGUI pages: overview, weeks, quiz, lab runner
-│   ├── course.py              # course metadata, README/quiz loading, provider status
+│   ├── app.py                 # NiceGUI pages: overview, weeks, daily lesson plan, quiz, lab runner
+│   ├── course.py              # course metadata, README/lesson-plan/quiz loading, provider status
 │   ├── runner.py              # streamed subprocess runner + approval prompt parsing
 │   └── theme.py               # custom visual system and fonts
 ├── tutorial_kit/
 │   ├── ui.py                  # menus, quiz runner, prompts, section formatting
 │   ├── env.py                 # .env loading, credential checks, model overrides
 │   ├── claude_io.py           # Claude message printer and query helper
+│   ├── lesson_plan.py         # shared data model + validation for five-day study plans
 │   └── mcp_runbooks.py        # shared stdio MCP server used in Week 2
 ├── week_01_foundations/
 │   ├── README.md
+│   ├── lesson_plan.py         # five days × 8 hours: outcomes, schedule, checkpoints, sources
 │   ├── lab.py                 # interactive menu + --offline/--live/--quiz
 │   ├── openai_basics.py
 │   ├── claude_basics.py
@@ -123,6 +126,7 @@ openai-claude-framework-tutorial/
 │   └── tests/test_week_01.py
 ├── week_02_orchestration/
 │   ├── README.md
+│   ├── lesson_plan.py         # five days × 8 hours: outcomes, schedule, checkpoints, sources
 │   ├── lab.py
 │   ├── openai_orchestration.py
 │   ├── claude_orchestration.py
@@ -130,6 +134,7 @@ openai-claude-framework-tutorial/
 │   └── tests/test_week_02.py
 ├── week_03_control_memory/
 │   ├── README.md
+│   ├── lesson_plan.py         # five days × 8 hours: outcomes, schedule, checkpoints, sources
 │   ├── lab.py
 │   ├── openai_control.py
 │   ├── claude_control.py
@@ -137,6 +142,7 @@ openai-claude-framework-tutorial/
 │   └── tests/test_week_03.py
 └── week_04_production_capstone/
     ├── README.md
+    ├── lesson_plan.py         # five days × 8 hours: outcomes, schedule, checkpoints, sources
     ├── lab.py
     ├── domain.py              # shared incident model and rubric helpers
     ├── openai_capstone.py
@@ -150,6 +156,7 @@ openai-claude-framework-tutorial/
 Every week lives in its own folder and follows the same layout:
 
 - **`README.md`** — learning objectives, concept briefing with official sources, guided walkthrough, exercises, and checkpoint answers.
+- **`lesson_plan.py`** — the web UI's five-day, 40-hour study plan: each day has outcomes, a timed 8-hour schedule, build tasks, a checkpoint, a deliverable, and official sources.
 - **`lab.py`** — the weekly lab. Running it without flags opens an interactive menu; it also supports `--offline`, `--live`, and `--quiz` modes.
 - **Worked examples** — one or more modules showing the OpenAI and Claude implementations side by side, plus shared domain data.
 - **`tests/`** — offline tests covering that week's mechanics and policy logic without requiring API calls.
@@ -164,7 +171,7 @@ Every week lives in its own folder and follows the same layout:
 | 3 | Control, safety & memory | Guardrails; approvals/HITL and resumable `RunState`; Claude permissions and hooks; sessions; cost and usage | Safe tool policy, approval flow, resume/session demo | `uv run python -m week_03_control_memory.lab` |
 | 4 | Production & capstone | Observability and tracing; testing strategy; production checklist; incident-review capstone in both SDKs; decision rubric | Capstone running offline (and live with keys), self-assessed with rubric, decision memo | `uv run python -m week_04_production_capstone.lab` |
 
-Suggested pace: one week per calendar week. Read the week README, run its offline lab first, then the live path if credentials are available, complete the exercises, and finish with `--quiz`.
+Suggested pace: one week per calendar week, studied as five days of eight hours each (40 hours/week, 160 hours total). Use the web UI's Lesson tab day by day, run each week's offline lab first, then the live path if credentials are available, complete the exercises, and finish with `--quiz`.
 
 ## Running the labs
 

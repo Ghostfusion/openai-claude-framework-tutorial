@@ -9,6 +9,7 @@ from typing import Any
 
 from tutorial_kit import env
 from tutorial_kit.env import PROJECT_ROOT
+from tutorial_kit.lesson_plan import WeekLessonPlan, validate_week_plan
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,13 @@ WEEK_MODULES: dict[int, str] = {
     2: "week_02_orchestration.lab",
     3: "week_03_control_memory.lab",
     4: "week_04_production_capstone.lab",
+}
+
+WEEK_LESSONS: dict[int, str] = {
+    1: "week_01_foundations.lesson_plan",
+    2: "week_02_orchestration.lesson_plan",
+    3: "week_03_control_memory.lesson_plan",
+    4: "week_04_production_capstone.lesson_plan",
 }
 
 WEEKS: dict[int, WeekInfo] = {
@@ -113,6 +121,18 @@ def get_week(number: int) -> WeekInfo | None:
 def load_readme(number: int) -> str:
     week = WEEKS[number]
     return week.readme_path.read_text(encoding="utf-8")
+
+
+def load_lesson_plan(number: int) -> WeekLessonPlan:
+    """Import and validate the five-day study plan for a week."""
+    module = importlib.import_module(WEEK_LESSONS[number])
+    plan = getattr(module, "PLAN", None)
+    if not isinstance(plan, WeekLessonPlan):
+        raise TypeError(f"{WEEK_LESSONS[number]} does not expose a WeekLessonPlan as PLAN")
+    if plan.week != number:
+        raise ValueError(f"{WEEK_LESSONS[number]} declares week {plan.week}, expected {number}")
+    validate_week_plan(plan)
+    return plan
 
 
 def load_research() -> str:
